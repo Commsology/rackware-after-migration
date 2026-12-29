@@ -14,6 +14,10 @@ By the end of this set of pages you will have:
 
 1. The migrated server, which needs a licence fix and, on Windows, a clock fix.
 
+## What was tested
+
+The Windows activation and RHEL steps were tested in February 2026 on Windows Server 2022 Standard and RHEL 9.6 virtual servers in one IBM Cloud VPC. The tests started from IBM stock images and removed the agents to imitate a migration. They did not run a RackWare copy. The repository holds no test result for the two RHEL files that start cloud-init. The Windows clock steps and the Datacenter to Standard options were not run.
+
 ## Pages in reading order
 
 | Page | What it covers |

@@ -52,6 +52,8 @@ sudo bash -c 'echo "datasource_list: [ NoCloud, ConfigDrive, None ]" > /etc/clou
 
 Remove any `datasource_list` setting that came from the source server from `/etc/cloud/cloud.cfg.d/`. A list of `VMware`, `Ec2` or `Azure` entries leaves cloud-init with no metadata to read.
 
+The repository holds no test result for these two files. The log messages above come from the original guide.
+
 ## Step 3: Write the safe configuration
 
 A fresh cloud-init RPM carries default settings that turn off root SSH login, lock the root password, regenerate SSH host keys and set the hostname. The file `99-post-migration.cfg` sorts last, so its settings override those defaults. It limits cloud-init to the modules that register the server and tune the network.
@@ -134,7 +136,7 @@ In the recorded tests the server stayed reachable, so this guidance was not test
 
 Check the network settings. If the source used a static IP address or different NIC names, set the interface to DHCP or to the VPC-assigned address, because the VSI has a new MAC address. To tidy up the copied RPMs, delete `/tmp/cloud-init-rpms`.
 
-Set the Windows clock with [Set the Windows time source to IBM Cloud NTP after migration](ntp.md) on Windows servers. Return to [After a RackWare migration to IBM Cloud VPC](index.md) for the other steps.
+Set the Windows clock with [Set the Windows time source to IBM Cloud NTP after migration](ntp.md) on Windows servers. Return to [Fix a server after a RackWare migration to IBM Cloud VPC](index.md) for the other steps.
 
 ## Where these come from
 

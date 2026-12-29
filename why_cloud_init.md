@@ -65,7 +65,7 @@ A common assumption is that cloud-init manages IP addresses and DNS. In practice
 | **Interface config file** (e.g., `ifcfg-eth0`) | Cloud-init generates a fallback config: detects the NIC by MAC address and writes an ifcfg file with `BOOTPROTO=dhcp` | **Yes** |
 | **IP address** | VPC DHCP server allocates a fixed IP to the virtual network interface; the OS DHCP client (dhclient) requests and receives it | No |
 | **DNS servers** | Delivered as DHCP lease options (the test VSI had `161.26.0.7` and `161.26.0.8`); dhclient writes `/etc/resolv.conf` | No |
-| **NTP server** | Delivered as a DHCP lease option | No |
+| **NTP server** | Expected as a DHCP lease option; the tests did not check this | No |
 | **Network tuning** (ethtool queues, dhclient) | Vendor-data per-boot shell script on `/dev/vdb` | **Yes** — cloud-init executes the script |
 
 Since IBM does not provide a `network-config` file on `/dev/vdb`, cloud-init uses its **fallback** mechanism: it detects the network interface by MAC address and writes a minimal DHCP configuration. The log confirms this:
@@ -74,7 +74,7 @@ Since IBM does not provide a `network-config` file on `/dev/vdb`, cloud-init use
 Applying network configuration from fallback bringup=False
 ```
 
-**What this means for migration:** If the source server's existing interface configuration already uses DHCP (typical for virtualised workloads), networking will work after migration without cloud-init — the OS DHCP client will obtain an IP, DNS, and NTP from the VPC DHCP server. However, if the source had **static IP configuration** or **different NIC names**, the migrated config may not work against the VPC DHCP server, and there would be no cloud-init fallback to generate a working config.
+**What this means for migration:** If the source server's existing interface configuration already uses DHCP (typical for virtualised workloads), networking will work after migration without cloud-init — the OS DHCP client will obtain an IP address and DNS servers from the VPC DHCP server. For the clock, see [Set the Windows time source to IBM Cloud NTP after migration](ntp.md). However, if the source had **static IP configuration** or **different NIC names**, the migrated config may not work against the VPC DHCP server, and there would be no cloud-init fallback to generate a working config.
 
 ---
 
@@ -84,7 +84,7 @@ On a standard IBM Cloud VSI (no migration involved), the first boot looks like t
 
 1. VSI starts, the boot volume contains IBM's stock OS image with cloud-init/cloudbase-init pre-installed
 2. The agent reads the metadata drive and applies the configuration:
-   - Writes the network interface config file (fallback: detects NIC by MAC, sets DHCP) — the OS then obtains its IP, DNS, and NTP from the VPC DHCP server
+   - Writes the network interface config file (fallback: detects NIC by MAC, sets DHCP) — the OS then obtains its IP address and DNS servers from the VPC DHCP server
    - Activates the OS licence (RHEL subscription or Windows KMS)
    - Injects the SSH public key specified at instance creation
    - Tunes network settings for the VPC environment (ethtool queues, dhclient)
@@ -136,7 +136,7 @@ The full sequence:
 
 Steps 1–4 are completely erased by step 6. Steps 9–12 effectively replay steps 1–3 against the migrated disk.
 
-> **Step 10 matters most.** The source server's credentials are the only means of access, so cloud-init must not alter SSH keys, passwords or user accounts on the migrated disk. In the tests, default cloud-init regenerated the SSH host keys and added the IBM key to `authorized_keys`, and root login still worked, because IBM's vendor-data keeps it enabled. Engineers have reported lockouts, which the tests did not reproduce. This is why the three-file fix (described the next paragraph) restricts cloud-init to only the modules that are safe: licence activation and network tuning. The source server's authentication state is preserved exactly as migrated. The section "First Boot vs Subsequent Boots" explains why cloud-init treats this as a first boot.
+> **Step 10 matters most.** The source server's credentials are the only means of access, so cloud-init must not alter SSH keys, passwords or user accounts on the migrated disk. In the tests, default cloud-init regenerated the SSH host keys and added the IBM key to `authorized_keys`, and root login still worked, because IBM's vendor-data keeps it enabled. Engineers have reported lockouts, which the tests did not reproduce. This is why the three-file fix (described under "The Three-File Fix") restricts cloud-init to only the modules that are safe: licence activation and network tuning. The source server's authentication state is preserved exactly as migrated. The section "First Boot vs Subsequent Boots" explains why cloud-init treats this as a first boot.
 
 ---
 
@@ -150,7 +150,7 @@ After step 6 of the lifecycle, the boot volume is an exact copy of the source se
 | **SSH key injection** | Keys specified at instance creation are not applied; access depends on source server's keys |
 | **Network interface config** | No cloud-init fallback to generate a DHCP ifcfg file — relies on whatever interface config the source server had (usually fine if source used DHCP; problematic if source had static IPs or different NIC names) |
 | **Network tuning** | Potential MTU mismatches causing packet fragmentation on the VPC network |
-| **NTP configuration** | Source NTP servers may be unreachable; risk of time drift and Kerberos failures (note: if DHCP works, NTP is delivered via DHCP lease options) |
+| **NTP configuration** | Source NTP servers may be unreachable; risk of time drift and Kerberos failures |
 | **Volume extension** | If IBM boot volume is larger than source disk, extra space is unusable |
 | **Hostname** | Instance retains the source server's hostname |
 | **User data** | Bootstrap scripts passed at instance creation silently fail |
@@ -279,7 +279,7 @@ cloud-init organises its work into three processing stages, each containing mult
 
 | Stage | When It Runs | Key Modules |
 |---|---|---|
-| `cloud_init_modules` | Early boot (before network) | `migrator`, `seed_random`, `set_hostname`, `update_hostname`, `users_groups`, `ssh`, `write-files`, `growpart`, `resizefs` |
+| `cloud_init_modules` | Network stage, after configured networking is up | `migrator`, `seed_random`, `set_hostname`, `update_hostname`, `users_groups`, `ssh`, `write-files`, `growpart`, `resizefs` |
 | `cloud_config_modules` | After network is up | `rh_subscription`, `yum-add-repo`, `set_passwords`, `ntp` |
 | `cloud_final_modules` | Late boot (final stage) | `scripts_vendor`, `scripts_per_boot`, `scripts_user` |
 
@@ -305,4 +305,4 @@ plugins=cloudbaseinit.plugins.common.mtu.MTUPlugin,
 | IBM VPC Docs — Creating a Linux Custom Image | https://cloud.ibm.com/docs/vpc?topic=vpc-create-linux-custom-image |
 | IBM VPC Docs — Creating a Windows Custom Image (GitHub) | https://github.com/ibm-cloud-docs/vpc/blob/master/vsi_is_create_windows_custom_image.md |
 | IBM VPC BYOL Overview (GitHub) | https://github.com/ibm-cloud-docs/vpc/blob/master/vsi_is_byol_about.md |
-| RackWare P2V Migration to IBM Cloud VPC — IBM Blog | https://www.ibm.com/cloud/blog/migrate-your-physical-workloads-to-ibm-cloud-vpc-using-p2v-solutions |
+| RackWare P2V Migration to IBM Cloud VPC — IBM Blog | No longer online (checked 28 December 2026) |

@@ -18,7 +18,9 @@ By the end of this guide you will have:
 
 - A migrated Windows Server VSI on IBM Cloud VPC, and an elevated Command Prompt or PowerShell on it.
 - A security group on the VSI that allows outbound UDP port 123.
-- For the licensing steps that go with this page, see [Activate Windows after a RackWare migration](activate-windows-after-migration.md).
+- For the licensing steps that go with this page, see [Activate Windows Server on IBM Cloud VPC after migration](activate-windows-after-migration.md).
+
+The commands on this page follow Microsoft's documentation. They were not run on a migrated server.
 
 ## Terms used in this guide
 
@@ -58,7 +60,8 @@ The `w32tm /config` command sets the manual peer list, tells the client to use o
 
 ```cmd
 w32tm /config /manualpeerlist:"time.adn.networklayer.com" /syncfromflags:manual /update
-net stop w32time && net start w32time
+net stop w32time
+net start w32time
 w32tm /resync /force
 ```
 
@@ -82,7 +85,7 @@ Check these three things in this order.
 
 To undo the change, run `w32tm /config /syncfromflags:domhier /update` on a domain-joined server, then restart the Windows Time service. Microsoft documents that command for returning a client to the domain hierarchy.
 
-Return to [After a RackWare migration to IBM Cloud VPC](index.md) for the other post-migration steps.
+Return to [Fix a server after a RackWare migration to IBM Cloud VPC](index.md) for the other post-migration steps.
 
 ## Where these come from
 

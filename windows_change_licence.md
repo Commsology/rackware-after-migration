@@ -70,7 +70,7 @@ Table 3. The tasks for each operating system.
 
 ## Where these come from
 
-- [Migrate your physical workloads to IBM Cloud VPC using P2V solutions](https://www.ibm.com/cloud/blog/migrate-your-physical-workloads-to-ibm-cloud-vpc-using-p2v-solutions), IBM blog.
+- "Migrate your physical workloads to IBM Cloud VPC using P2V solutions", IBM blog, no longer online (checked 28 December 2026).
 - [RackWare RMM Getting Started for IBM Cloud](https://www.rackwareinc.com/rackware-rmm-getting-started-for-ibm-cloud), RackWare.
 - [Creating a Windows custom image](https://github.com/ibm-cloud-docs/vpc/blob/master/vsi_is_create_windows_custom_image.md), IBM Cloud docs.
 - [Bring your own license](https://cloud.ibm.com/docs/vpc?topic=vpc-byol-vpc-about), IBM Cloud docs.

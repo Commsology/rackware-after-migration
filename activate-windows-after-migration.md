@@ -17,7 +17,7 @@ By the end of this guide you will have:
 ## Before you begin
 
 - A Windows Server VSI on IBM Cloud VPC that RackWare RMM has migrated, and an RDP session with an elevated Command Prompt on it. Read [Why cloud-init matters after a RackWare migration](why_cloud_init.md) for what the migration removed.
-- The VSI was created from an IBM Windows Server image of the same edition as the migrated OS, because IBM bills by the image type. See [Change Windows Server from Datacenter to Standard during migration](change-windows-edition-during-migration.md) if the editions differ.
+- The VSI was created from an IBM Windows Server image of the same edition as the migrated OS, because IBM bills by the image type. See [Change Windows Server to Standard edition during migration](change-windows-edition-during-migration.md) if the editions differ.
 - Outbound TCP port 1688 open to `kms.adn.networklayer.com` in the security group and the network ACL.
 
 ## Terms used in this guide
@@ -36,7 +36,7 @@ The licence state alone does not show the problem. A KMS activation lasts 180 da
 
 ## Step 1: Read the current licence state
 
-The `/dlv` option prints the detailed licence information. Read the `Name:` line for the edition and the KMS machine name.
+The `/dlv` option prints the detailed licence information. Read the `Name:` line for the edition and the `Registered KMS machine name` line for the KMS server.
 
 ```cmd
 slmgr /dlv
@@ -65,7 +65,7 @@ The key shown is the Microsoft GVLK for Windows Server 2022 Standard. Microsoft 
 
 ## Step 3, method B: Install cloudbase-init
 
-Download the installer from [cloudbase.it](https://cloudbase.it/cloudbase-init/) and install it. Then write `C:\Program Files\Cloudbase Solutions\Cloudbase-Init\conf\cloudbase-init.conf`. The `activate_windows` and `kms_host` lines make the licensing plugin activate against IBM. `config_drive_types` and `config_drive_locations` tell cloudbase-init to read the IBM metadata drive. The `plugins` list is the list IBM stock Windows images use.
+Download the [cloudbase-init installer](https://cloudbase.it/downloads/CloudbaseInitSetup_Stable_x64.msi) from Cloudbase Solutions and install it. Then write `C:\Program Files\Cloudbase Solutions\Cloudbase-Init\conf\cloudbase-init.conf`. The `activate_windows` and `kms_host` lines make the licensing plugin activate against IBM. `config_drive_types` and `config_drive_locations` tell cloudbase-init to read the IBM metadata drive. The `plugins` list is the list IBM stock Windows images use.
 
 ```ini
 [DEFAULT]
@@ -102,7 +102,7 @@ sc config cloudbase-init start= auto
 shutdown /r /t 0
 ```
 
-The space after `start=` is required. To read the start type back, run `sc qc cloudbase-init`. The `START_TYPE` line shows `AUTO_START`.
+The space after `start=` is required. To read the start type back, run `sc qc cloudbase-init`. The `START_TYPE` line shows `AUTO_START`. The test set and checked the start type with Ansible, so these two `sc` commands were not run.
 
 ## Step 5: Verify the activation
 
@@ -114,7 +114,7 @@ The output shows `License Status: Licensed` and the registered KMS machine name 
 
 ## Next steps
 
-Set the clock source with [Set the Windows time source to IBM Cloud NTP after migration](ntp.md). For RHEL servers use [Restore the RHEL subscription after a RackWare migration](restore-rhel-subscription-after-migration.md).
+Set the clock source with [Set the Windows time source to IBM Cloud NTP after migration](ntp.md). For RHEL servers use [Restore RHEL subscriptions on VPC after a RackWare migration](restore-rhel-subscription-after-migration.md).
 
 ## Where these come from
 

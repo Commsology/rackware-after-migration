@@ -65,7 +65,7 @@ Check on your IBM Cloud invoice whether IBM bills by the image type used to crea
 
 ## Next steps
 
-Activate the server with [Activate Windows Server on IBM Cloud VPC after migration](activate-windows-after-migration.md). Return to [After a RackWare migration to IBM Cloud VPC](index.md) for the other steps.
+Activate the server with [Activate Windows Server on IBM Cloud VPC after migration](activate-windows-after-migration.md). Return to [Fix a server after a RackWare migration to IBM Cloud VPC](index.md) for the other steps.
 
 ## Where these come from
 
