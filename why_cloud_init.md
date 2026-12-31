@@ -146,7 +146,7 @@ After step 6 of the lifecycle, the boot volume is an exact copy of the source se
 
 | What is lost | Consequence |
 |---|---|
-| **OS licence activation** | Source activation expires; RHEL has no repo access for patching; **IBM still bills for the licence** |
+| **OS licence activation** | Source activation expires; RHEL has no repo access for patching; **you may still be paying IBM for the licence** |
 | **SSH key injection** | Keys specified at instance creation are not applied; access depends on source server's keys |
 | **Network interface config** | No cloud-init fallback to generate a DHCP ifcfg file — relies on whatever interface config the source server had (usually fine if source used DHCP; problematic if source had static IPs or different NIC names) |
 | **Network tuning** | Potential MTU mismatches causing packet fragmentation on the VPC network |
@@ -157,12 +157,12 @@ After step 6 of the lifecycle, the boot volume is an exact copy of the source se
 
 ### The Licensing Gap
 
-The most operationally significant consequence is **OS licensing** — it is the only item with a direct billing impact:
+The most operationally significant consequence is **OS licensing** — it is the only item that affects what you pay for:
 
 - **Windows:** Without cloudbase-init's `WindowsLicensingPlugin`, the migrated boot volume has no KMS pointer. The source server's activation may initially appear licensed (180-day KMS lease), but will eventually expire. The OS enters reduced functionality mode.
-- **RHEL:** Without cloud-init's vendor scripts, the migrated system is not registered with IBM's Red Hat capsule server. No subscription, no repo access, no security patches. You are paying IBM for a RHEL licence that is not being consumed.
+- **RHEL:** Without cloud-init's vendor scripts, the migrated system is not registered with IBM's Red Hat capsule server. No subscription, no repo access, no security patches. You may be paying IBM for a RHEL licence that the server does not use.
 
-IBM continues to bill for the OS licence based on the image type used to provision the target VSI — regardless of whether the activation agent is present.
+IBM sets the licensing choice on the image that a VSI is created from: your own licence, or a [licence through IBM Cloud](https://cloud.ibm.com/docs/vpc?topic=vpc-importing-custom-images-vpc). The IBM page does not say that removing the activation agent stops a charge. Plan for the charge to continue, and check your invoice.
 
 ---
 
@@ -257,7 +257,7 @@ In practice, this means:
 - No automatic volume extension, NTP configuration, or network tuning
 - You are responsible for all post-boot configuration
 
-However, there is a billing distinction: if the target VSI was provisioned with an IBM-licensed image type (e.g., RHEL, Windows Server), **IBM continues to bill for the OS licence regardless of whether cloud-init is present**. The VSI behaves like a Generic OS instance, but you are still paying for the licence. To avoid this, you must either restore the licensing agent or reprovision with a Generic OS image type and bring your own licence.
+However, there is a billing difference. If the target VSI was created from an image that is licensed through IBM Cloud (for example, RHEL or Windows Server), the VSI behaves like a Generic OS instance, but **you may still be paying for the licence**. Check your invoice. To use the licence that you pay for, restore the licensing agent. To bring your own licence instead, create the VSI from a [Generic OS or BYOL image](https://cloud.ibm.com/docs/vpc?topic=vpc-importing-custom-images-vpc).
 
 ---
 

@@ -17,7 +17,7 @@ By the end of this guide you will have:
 ## Before you begin
 
 - A Windows Server VSI on IBM Cloud VPC that RackWare RMM has migrated, and an RDP session with an elevated Command Prompt on it. Read [Why cloud-init matters after a RackWare migration](why_cloud_init.md) for what the migration removed.
-- The VSI was created from an IBM Windows Server image of the same edition as the migrated OS, because IBM bills by the image type. See [Change Windows Server to Standard edition during migration](change-windows-edition-during-migration.md) if the editions differ.
+- The VSI was created from an IBM Windows Server image of the same edition as the migrated OS, so that the licence you pay for matches the edition you run. See [Change Windows Server to Standard edition during migration](change-windows-edition-during-migration.md) if the editions differ.
 - Outbound TCP port 1688 open to `kms.adn.networklayer.com` in the security group and the network ACL.
 
 ## Terms used in this guide
@@ -30,7 +30,7 @@ By the end of this guide you will have:
 
 ## Why activation needs a fix
 
-RackWare copies the source disk block by block. The copy replaces the IBM stock image, so cloudbase-init and its KMS setting are gone. IBM still bills the VSI for the Windows licence, because it bills by the image type used to create the VSI.
+RackWare copies the source disk block by block. The copy replaces the IBM stock image, so cloudbase-init and its KMS setting are gone. Plan for IBM to keep charging for the Windows licence of the image that the VSI was created from, and check your invoice.
 
 The licence state alone does not show the problem. A KMS activation lasts 180 days. In a test, removing the product key with `slmgr /upk` on one VSI left the status at `Licensed`, and on another VSI the status dropped to deactivated after a reboot. The status therefore does not tell you whether the server points at IBM. The registered KMS machine name does.
 

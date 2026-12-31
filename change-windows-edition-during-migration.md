@@ -27,7 +27,7 @@ No step on this page was run, because the registry method needs an interactive s
 
 ## Terms used in this guide
 
-- **Datacenter and Standard:** two editions of Windows Server. IBM bills them at different rates.
+- **Datacenter and Standard:** two editions of Windows Server with different licences.
 - **DISM:** the Windows tool that servicing and edition changes use.
 - **In-place upgrade:** running Windows setup over an installed system and keeping files, settings and applications.
 - **EditionID:** the registry value that tells Windows setup which edition is installed.
@@ -61,7 +61,7 @@ Do the edit on the source before the final sync, so that you can confirm the sou
 
 ## Match the IBM image to the edition
 
-Check on your IBM Cloud invoice whether IBM bills by the image type used to create the VSI or by the edition the OS reports. Create the target VSI from a Standard image if the migrated OS is Standard, and from a Datacenter image if it is Datacenter. A mismatch means you pay for one edition and run the other.
+Check on your IBM Cloud invoice whether IBM bills by the image type used to create the VSI or by the edition the OS reports. Create the target VSI from a Standard image if the migrated OS is Standard, and from a Datacenter image if it is Datacenter. A mismatch can mean that you pay for one edition and run the other.
 
 ## Next steps
 

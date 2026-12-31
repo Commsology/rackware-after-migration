@@ -4,7 +4,7 @@ A RackWare migration removes the agents that activate Windows Server and RHEL on
 
 By the end of this page you will know:
 
-- Why a migrated server loses its IBM activation, and why IBM still bills for the licence.
+- Why a migrated server loses its IBM activation, and why you should check what IBM still charges for the licence.
 - Which activation route Windows Server and RHEL each use on IBM Cloud VPC.
 - Which page to follow for each operating system.
 
@@ -24,7 +24,7 @@ By the end of this page you will know:
 
 ## What RackWare does to the target
 
-RackWare RMM discovers the source over SSH, starts a micro-kernel on the target VSI, and copies the source disks to the target volumes. A final delta sync follows before cutover. The micro-kernel supplies the VirtIO drivers that the target needs, according to the RackWare and IBM material cited in the last section.
+RackWare RMM discovers the source over SSH, starts a micro-kernel on the target VSI, and copies the source disks to the target volumes. A final delta sync follows before cutover. [RackWare states](https://www.rackwareinc.com/post/vmware-exits-as-a-catalyst-for-modernization) that during provisioning it injects the correct drivers for the target. The RackWare page does not name the drivers. For a Windows server, check that the VirtIO drivers that VPC needs are installed: IBM requires them in a [Windows custom image](https://cloud.ibm.com/docs/vpc?topic=vpc-create-windows-custom-image).
 
 The copy is faithful. The target boot volume then holds the source operating system exactly as it was, and everything IBM wrote when it first created the VSI is gone. The IBM metadata drive is a separate disk. The migration leaves it alone, so it still holds the IBM settings.
 
@@ -39,11 +39,11 @@ An IBM stock image has an agent that runs at first boot. Windows uses cloudbase-
 | Activation agent | cloudbase-init is gone. | cloud-init is gone. |
 | Activation target | No KMS pointer. | The server keeps the source registration, if any. IBM's subscription does not apply. |
 | Status shown | `Licensed` can persist for 180 days on a KMS lease. | No repositories after the source registration is removed. |
-| IBM billing | Continues for the image edition. | Continues for the RHEL image. |
+| IBM licence charge | Plan for it to continue. Check the invoice. | Plan for it to continue. Check the invoice. |
 
 Table 1. What the migration leaves behind.
 
-IBM bills by the image type that created the VSI, so the activation agent being absent does not stop the charge. The [bring your own license](https://cloud.ibm.com/docs/vpc?topic=vpc-byol-vpc-about) route is the IBM option for servers that carry their own licence.
+IBM sets the licensing choice on the image. When you [import a custom image](https://cloud.ibm.com/docs/vpc?topic=vpc-importing-custom-images-vpc), you choose your own licence (an operating system name that ends in `-byol`) or a licence through IBM Cloud. VSIs that you create from a [bring your own license](https://cloud.ibm.com/docs/vpc?topic=vpc-byol-vpc-about) image have no extra licensing charge. These IBM pages do not say that removing the activation agent stops a charge. Plan for the charge to continue, and check your invoice.
 
 ## Pick your page
 
@@ -72,5 +72,6 @@ Table 3. The tasks for each operating system.
 
 - "Migrate your physical workloads to IBM Cloud VPC using P2V solutions", IBM blog, no longer online (checked 28 December 2026).
 - [RackWare RMM Getting Started for IBM Cloud](https://www.rackwareinc.com/rackware-rmm-getting-started-for-ibm-cloud), RackWare.
+- [VMware exits as a catalyst for modernization](https://www.rackwareinc.com/post/vmware-exits-as-a-catalyst-for-modernization), RackWare.
 - [Creating a Windows custom image](https://github.com/ibm-cloud-docs/vpc/blob/master/vsi_is_create_windows_custom_image.md), IBM Cloud docs.
 - [Bring your own license](https://cloud.ibm.com/docs/vpc?topic=vpc-byol-vpc-about), IBM Cloud docs.
